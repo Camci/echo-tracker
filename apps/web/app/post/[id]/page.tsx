@@ -10,10 +10,86 @@ import { Card, EmptyState } from '@/components/ui/Card';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Badge } from '@/components/ui/SegmentedControl';
 import { formatCompactNumber, formatPercent } from '@echo/shared';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Film } from 'lucide-react';
 
 const STATUS_OPTIONS: PostStatus[] = ['draft', 'scheduled', 'posted'];
 const STATUS_BADGE: Record<string, 'muted' | 'amber' | 'mint'> = { draft: 'muted', scheduled: 'amber', posted: 'mint' };
+
+/** Extract TikTok video ID from a URL like https://www.tiktok.com/@user/video/1234567890 */
+function parseTikTokVideoId(url: string): string | null {
+  try {
+    const match = url.match(/\/video\/(\d+)/);
+    return match?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function PostMedia({ post }: { post: { tiktokUrl?: string; thumbnailUrl?: string; title: string } }) {
+  const videoId = post.tiktokUrl ? parseTikTokVideoId(post.tiktokUrl) : null;
+
+  if (videoId) {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">TikTok</p>
+        <div className="max-w-[340px] mx-auto w-full">
+          <div className="relative w-full aspect-[9/16] rounded-xl overflow-hidden bg-black">
+            <iframe
+              src={`https://www.tiktok.com/embed/v2/${videoId}`}
+              className="absolute inset-0 w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"
+              allowFullScreen
+              title={post.title}
+            />
+          </div>
+          <a
+            href={post.tiktokUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-center text-xs text-primary-dark font-semibold hover:underline mt-2"
+          >
+            Open on TikTok ↗
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  if (post.thumbnailUrl) {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">Thumbnail</p>
+        <div className="max-w-[240px] mx-auto w-full aspect-[9/16] rounded-xl overflow-hidden bg-surface-alt">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={post.thumbnailUrl} alt={post.title} className="w-full h-full object-cover" />
+        </div>
+        {post.tiktokUrl && (
+          <a
+            href={post.tiktokUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-center text-xs text-primary-dark font-semibold hover:underline"
+          >
+            Open on TikTok ↗
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  // Placeholder — no URL or thumbnail yet
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted">Media</p>
+      <div className="max-w-[240px] mx-auto w-full aspect-[9/16] rounded-xl bg-surface-alt flex flex-col items-center justify-center gap-3">
+        <Film size={32} className="text-faint" />
+        <p className="text-xs text-muted text-center px-4">
+          Add a TikTok URL or thumbnail when editing this post
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function PostDetailPage() {
   const router = useRouter();
@@ -98,6 +174,8 @@ export default function PostDetailPage() {
       <div className="flex gap-2">
         <Button variant="secondary" size="sm" onClick={startEdit}>Edit post</Button>
       </div>
+
+      <PostMedia post={p} />
 
       {editing && (
         <Card accent="#FF4D6D" eyebrow="Edit post">

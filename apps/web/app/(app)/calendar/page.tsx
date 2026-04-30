@@ -115,10 +115,18 @@ export default function CalendarPage() {
                   <div
                     key={p.id}
                     onClick={() => router.push(`/post/${p.id}`)}
-                    className="text-[10px] leading-tight rounded px-1 py-0.5 truncate font-medium text-ink"
+                    className="flex items-center gap-1 text-[10px] leading-tight rounded px-1 py-0.5 font-medium text-ink overflow-hidden"
                     style={{ backgroundColor: STATUS_DOT[p.status] + '30', borderLeft: `2px solid ${STATUS_DOT[p.status]}` }}
                   >
-                    {p.title}
+                    {p.thumbnailUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={p.thumbnailUrl}
+                        alt=""
+                        className="w-4 h-4 rounded object-cover shrink-0"
+                      />
+                    ) : null}
+                    <span className="truncate">{p.title}</span>
                   </div>
                 ))}
                 {dayReminders.slice(0, 1).map((r) => (
