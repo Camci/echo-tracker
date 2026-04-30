@@ -1,4 +1,4 @@
-import { Campaign, CampaignSummary, ContentFolder, MetricSnapshot, PostMetrics, Profile, Reminder, TikTokConnection, TikTokPost } from '@/domain/types';
+import { Campaign, CampaignSummary, ContentFolder, MetricSnapshot, PostMetrics, Profile, Reminder, TikTokPost } from '@/domain/types';
 
 export function mapProfile(row: Record<string, any>): Profile {
   return {
@@ -7,27 +7,6 @@ export function mapProfile(row: Record<string, any>): Profile {
     displayName: row.display_name,
     tiktokHandle: row.tiktok_handle ?? undefined,
     timezone: row.timezone,
-  };
-}
-
-export function mapTikTokConnection(row: Record<string, any>): TikTokConnection {
-  return {
-    userId: row.user_id,
-    openId: row.open_id,
-    unionId: row.union_id ?? undefined,
-    displayName: row.display_name ?? undefined,
-    username: row.username ?? undefined,
-    avatarUrl: row.avatar_url ?? undefined,
-    profileDeepLink: row.profile_deep_link ?? undefined,
-    followerCount: row.follower_count ?? undefined,
-    followingCount: row.following_count ?? undefined,
-    likesCount: row.likes_count ?? undefined,
-    videoCount: row.video_count ?? undefined,
-    scopes: row.scopes ?? [],
-    tokenExpiresAt: row.token_expires_at ?? undefined,
-    lastSyncedAt: row.last_synced_at ?? undefined,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
   };
 }
 

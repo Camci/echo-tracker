@@ -1,11 +1,11 @@
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CampaignSummaryCard, DashboardCard, MetricDeltaCard, PostCard, ProgressCard, ReminderCard, StreakFollowCard } from '@/components/cards';
 import { Button, Screen } from '@/components/ui';
 import { colors, radius, spacing, typography } from '@/design/tokens';
-import { useAuthActions, useCampaigns, useDashboardSummary, useDueReminders, usePosts, useTikTokActions, useTikTokConnection } from '@/hooks/useTrackerData';
+import { useAuthActions, useCampaigns, useDashboardSummary, useDueReminders, usePosts } from '@/hooks/useTrackerData';
 import { useSessionStore } from '@/state/sessionStore';
 import { formatCompactNumber, formatPercent } from '@/utils/format';
 
@@ -16,25 +16,10 @@ export default function DashboardScreen() {
   const reminders = useDueReminders();
   const campaigns = useCampaigns();
   const posts = usePosts();
-  const tiktok = useTikTokConnection();
-  const tiktokActions = useTikTokActions();
   const { signOut } = useAuthActions();
   const summary = dashboard.data;
-  const connection = tiktok.data;
-  const avatarLabel = getInitials(connection?.displayName ?? profile?.displayName ?? profile?.email ?? 'Creator');
-  const isTikTokPending = tiktokActions.connect.isPending || tiktokActions.sync.isPending;
-
-  const connectOrSyncTikTok = async () => {
-    try {
-      const result = connection ? await tiktokActions.sync.mutateAsync() : await tiktokActions.connect.mutateAsync();
-      Alert.alert(
-        connection ? 'TikTok synced' : 'TikTok connected',
-        `Imported ${result.importedPosts ?? 0} posts and ${result.importedMetrics ?? 0} metric snapshots.`,
-      );
-    } catch (error) {
-      Alert.alert('TikTok action failed', error instanceof Error ? error.message : 'Please try again.');
-    }
-  };
+  const displayName = profile?.displayName ?? profile?.email ?? 'Creator';
+  const avatarLabel = getInitials(displayName);
 
   const logout = async () => {
     try {
@@ -50,21 +35,18 @@ export default function DashboardScreen() {
       <View style={styles.accountHeader}>
         <View>
           <Text style={styles.accountEyebrow}>Account</Text>
-          <Text style={styles.accountTitle}>{connection?.displayName ?? profile?.displayName ?? 'Creator'}</Text>
+          <Text style={styles.accountTitle}>{displayName}</Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Open account menu" onPress={() => setAccountOpen((value) => !value)} style={styles.avatar}>
-          {connection?.avatarUrl ? <Image source={{ uri: connection.avatarUrl }} style={styles.avatarImage} /> : <Text style={styles.avatarText}>{avatarLabel}</Text>}
+          <Text style={styles.avatarText}>{avatarLabel}</Text>
         </Pressable>
       </View>
       {accountOpen ? (
-        <DashboardCard title="Account" eyebrow={connection ? 'TikTok connected' : 'TikTok not connected'} accent={connection ? colors.mint : colors.amber}>
+        <DashboardCard title="Account" eyebrow="Signed in" accent={colors.mint}>
           <View style={styles.accountDetails}>
             <Text style={styles.muted}>{profile?.email}</Text>
-            <Text style={styles.muted}>{connection?.username ? `@${connection.username}` : profile?.tiktokHandle ?? 'Connect TikTok to sync profile and videos.'}</Text>
-            {connection?.lastSyncedAt ? <Text style={styles.muted}>Last synced {new Date(connection.lastSyncedAt).toLocaleString()}</Text> : null}
           </View>
           <View style={styles.accountActions}>
-            <Button label={connection ? 'Sync TikTok' : 'Connect TikTok'} onPress={connectOrSyncTikTok} disabled={isTikTokPending} />
             <Button label="Sign out" variant="secondary" onPress={logout} disabled={signOut.isPending} />
           </View>
         </DashboardCard>
@@ -152,10 +134,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     width: 52,
-  },
-  avatarImage: {
-    height: '100%',
-    width: '100%',
   },
   avatarText: {
     ...typography.body,

@@ -17,7 +17,6 @@ export const queryKeys = {
   dashboard: ['dashboard'],
   reminders: ['reminders'],
   aiTasks: ['aiTasks'],
-  tiktokConnection: ['tiktokConnection'],
 };
 
 export function useBootstrapProfile() {
@@ -60,36 +59,6 @@ export function useAuthActions() {
         setProfile(null);
         queryClient.clear();
       },
-    }),
-  };
-}
-
-export function useTikTokConnection() {
-  return useQuery({ queryKey: queryKeys.tiktokConnection, queryFn: () => services.tiktok.getConnection() });
-}
-
-export function useTikTokActions() {
-  const queryClient = useQueryClient();
-
-  const refreshTrackerData = () => {
-    queryClient.invalidateQueries({ queryKey: queryKeys.tiktokConnection });
-    queryClient.invalidateQueries({ queryKey: queryKeys.posts });
-    queryClient.invalidateQueries({ queryKey: queryKeys.metrics });
-    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
-  };
-
-  return {
-    connect: useMutation({
-      mutationFn: () => services.tiktok.connect(),
-      onSuccess: refreshTrackerData,
-    }),
-    sync: useMutation({
-      mutationFn: () => services.tiktok.sync(),
-      onSuccess: refreshTrackerData,
-    }),
-    disconnect: useMutation({
-      mutationFn: () => services.tiktok.disconnect(),
-      onSuccess: refreshTrackerData,
     }),
   };
 }

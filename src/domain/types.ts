@@ -16,25 +16,6 @@ export type Profile = {
   timezone: string;
 };
 
-export type TikTokConnection = {
-  userId: string;
-  openId: string;
-  unionId?: string;
-  displayName?: string;
-  username?: string;
-  avatarUrl?: string;
-  profileDeepLink?: string;
-  followerCount?: number;
-  followingCount?: number;
-  likesCount?: number;
-  videoCount?: number;
-  scopes: string[];
-  tokenExpiresAt?: string;
-  lastSyncedAt?: string;
-  createdAt: string;
-  updatedAt: string;
-};
-
 export type ContentFolder = {
   id: string;
   userId: string;

@@ -1,6 +1,6 @@
 import { addDays, subDays } from 'date-fns';
 
-import { AiTask, Campaign, CampaignSummary, ContentFolder, MetricSnapshot, Profile, Reminder, Tag, TikTokConnection, TikTokPost } from '@/domain/types';
+import { AiTask, Campaign, CampaignSummary, ContentFolder, MetricSnapshot, Profile, Reminder, Tag, TikTokPost } from '@/domain/types';
 
 export const demoUserId = 'demo-user';
 
@@ -10,25 +10,6 @@ export const demoProfile: Profile = {
   displayName: 'Creator Studio',
   tiktokHandle: '@summerstudio',
   timezone: 'America/New_York',
-};
-
-export const demoTikTokConnection: TikTokConnection = {
-  userId: demoUserId,
-  openId: 'demo-open-id',
-  unionId: 'demo-union-id',
-  displayName: 'Summer Studio',
-  username: 'summerstudio',
-  avatarUrl: undefined,
-  profileDeepLink: 'https://www.tiktok.com/@summerstudio',
-  followerCount: 12800,
-  followingCount: 241,
-  likesCount: 384000,
-  videoCount: 96,
-  scopes: ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list'],
-  tokenExpiresAt: new Date(Date.now() + 86_400_000).toISOString(),
-  lastSyncedAt: new Date().toISOString(),
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
 };
 
 export const demoFolders: ContentFolder[] = [

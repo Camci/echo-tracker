@@ -5,7 +5,6 @@ import { DemoMetricsRepository } from '@/infrastructure/demo/DemoMetricsReposito
 import { DemoPostRepository } from '@/infrastructure/demo/DemoPostRepository';
 import { DemoReminderService } from '@/infrastructure/demo/DemoReminderService';
 import { DemoStorageService } from '@/infrastructure/demo/DemoStorageService';
-import { DemoTikTokService } from '@/infrastructure/demo/DemoTikTokService';
 import { isSupabaseConfigured } from '@/infrastructure/supabase/client';
 import { SupabaseAiService } from '@/infrastructure/supabase/SupabaseAiService';
 import { SupabaseAuthService } from '@/infrastructure/supabase/SupabaseAuthService';
@@ -14,7 +13,6 @@ import { SupabaseMetricsRepository } from '@/infrastructure/supabase/SupabaseMet
 import { SupabasePostRepository } from '@/infrastructure/supabase/SupabasePostRepository';
 import { SupabaseReminderService } from '@/infrastructure/supabase/SupabaseReminderService';
 import { SupabaseStorageService } from '@/infrastructure/supabase/SupabaseStorageService';
-import { SupabaseTikTokService } from '@/infrastructure/supabase/SupabaseTikTokService';
 
 const useSupabase = isSupabaseConfigured;
 
@@ -26,7 +24,6 @@ export const services = {
   reminders: useSupabase ? new SupabaseReminderService() : new DemoReminderService(),
   storage: useSupabase ? new SupabaseStorageService() : new DemoStorageService(),
   ai: useSupabase ? new SupabaseAiService() : new DemoAiService(),
-  tiktok: useSupabase ? new SupabaseTikTokService() : new DemoTikTokService(),
 };
 
 export const appMode = useSupabase ? 'supabase' : 'demo';
