@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F7F3EE;
+  --surface: #FFFDFC;
+  --surface-alt: #F1E8DF;
+  --ink: #241B17;
+  --muted-color: #7A6F68;
+  --faint: #B8AAA0;
+  --border-color: #E8DDD4;
+  --primary: #FF4D6D;
+  --primary-dark: #C9184A;
+  --lavender: #8C7CF0;
+  --mint: #49B99E;
+  --amber: #FFB703;
+  --blue-accent: #4E8DF5;
+  --danger: #E05252;
+  --success: #2E9D72;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted-color);
+  --color-faint: var(--faint);
+  --color-border: var(--border-color);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-lavender: var(--lavender);
+  --color-mint: var(--mint);
+  --color-amber: var(--amber);
+  --color-blue: var(--blue-accent);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-xl: 34px;
+  --radius-pill: 9999px;
+
+  --duration-quick: 160ms;
+  --duration-standard: 240ms;
+  --duration-slow: 420ms;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
