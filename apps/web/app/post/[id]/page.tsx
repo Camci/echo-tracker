@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { usePost, usePostActions, useMetricActions, useMetrics, PostStatus } from '@echo/shared';
@@ -10,7 +10,8 @@ import { Card, EmptyState } from '@/components/ui/Card';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Badge } from '@/components/ui/SegmentedControl';
 import { formatCompactNumber, formatPercent } from '@echo/shared';
-import { ArrowLeft, Film } from 'lucide-react';
+import { ArrowLeft, Film, Loader2 } from 'lucide-react';
+import { useTikTokOEmbed } from '@/hooks/useTikTokOEmbed';
 
 const STATUS_OPTIONS: PostStatus[] = ['draft', 'scheduled', 'posted'];
 const STATUS_BADGE: Record<string, 'muted' | 'amber' | 'mint'> = { draft: 'muted', scheduled: 'amber', posted: 'mint' };
@@ -114,6 +115,15 @@ export default function PostDetailPage() {
   const p = post.data;
   const snapshot = p ? allMetrics.data?.[p.id] : undefined;
 
+  // Auto-fetch thumbnail when TikTok URL changes inside the edit form
+  const handleOEmbedResolved = useCallback(
+    (result: { thumbnailUrl: string | null }) => {
+      if (result.thumbnailUrl) setThumbnailUrl(result.thumbnailUrl);
+    },
+    [],
+  );
+  const oembed = useTikTokOEmbed(editing ? tiktokUrl : '', handleOEmbedResolved);
+
   const startEdit = () => {
     if (!p) return;
     setTitle(p.title);
@@ -186,8 +196,38 @@ export default function PostDetailPage() {
           <form onSubmit={handleUpdate} className="flex flex-col gap-3">
             <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} required />
             <Textarea label="Caption" value={caption} onChange={(e) => setCaption(e.target.value)} rows={3} />
-            <Input label="TikTok URL" type="url" value={tiktokUrl} onChange={(e) => setTiktokUrl(e.target.value)} placeholder="https://www.tiktok.com/@user/video/…" />
-            <Input label="Thumbnail URL" type="url" value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} placeholder="https://…" />
+            <div className="flex flex-col gap-1.5">
+              <Input
+                label="TikTok URL"
+                type="url"
+                value={tiktokUrl}
+                onChange={(e) => setTiktokUrl(e.target.value)}
+                placeholder="https://www.tiktok.com/@user/video/…"
+              />
+              {oembed.status === 'loading' && (
+                <span className="flex items-center gap-1.5 text-xs text-muted">
+                  <Loader2 size={12} className="animate-spin" /> Fetching thumbnail…
+                </span>
+              )}
+              {oembed.status === 'error' && (
+                <span className="text-xs text-red-500">Could not fetch thumbnail — paste one manually below.</span>
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Input
+                label="Thumbnail URL"
+                type="url"
+                value={thumbnailUrl}
+                onChange={(e) => setThumbnailUrl(e.target.value)}
+                placeholder="Auto-filled from TikTok URL, or paste manually"
+              />
+              {thumbnailUrl && (
+                <div className="w-16 aspect-[9/16] rounded-md overflow-hidden bg-surface-alt">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={thumbnailUrl} alt="Thumbnail preview" className="w-full h-full object-cover" />
+                </div>
+              )}
+            </div>
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-semibold text-ink">Status</label>
               <SegmentedControl options={STATUS_OPTIONS} value={status} onChange={setStatus} />
