@@ -102,6 +102,8 @@ export default function PostDetailPage() {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
+  const [tiktokUrl, setTiktokUrl] = useState('');
+  const [thumbnailUrl, setThumbnailUrl] = useState('');
   const [status, setStatus] = useState<PostStatus>('draft');
   const [views, setViews] = useState('');
   const [likes, setLikes] = useState('');
@@ -116,6 +118,8 @@ export default function PostDetailPage() {
     if (!p) return;
     setTitle(p.title);
     setCaption(p.caption ?? '');
+    setTiktokUrl(p.tiktokUrl ?? '');
+    setThumbnailUrl(p.thumbnailUrl ?? '');
     setStatus(p.status);
     setEditing(true);
   };
@@ -123,7 +127,7 @@ export default function PostDetailPage() {
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await updatePost.mutateAsync({ id, input: { title, caption: caption || undefined, status } });
+      await updatePost.mutateAsync({ id, input: { title, caption: caption || undefined, tiktokUrl: tiktokUrl.trim() || undefined, thumbnailUrl: thumbnailUrl.trim() || undefined, status } });
       setEditing(false);
       toast.success('Post updated');
     } catch {
@@ -182,6 +186,8 @@ export default function PostDetailPage() {
           <form onSubmit={handleUpdate} className="flex flex-col gap-3">
             <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} required />
             <Textarea label="Caption" value={caption} onChange={(e) => setCaption(e.target.value)} rows={3} />
+            <Input label="TikTok URL" type="url" value={tiktokUrl} onChange={(e) => setTiktokUrl(e.target.value)} placeholder="https://www.tiktok.com/@user/video/…" />
+            <Input label="Thumbnail URL" type="url" value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} placeholder="https://…" />
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-semibold text-ink">Status</label>
               <SegmentedControl options={STATUS_OPTIONS} value={status} onChange={setStatus} />

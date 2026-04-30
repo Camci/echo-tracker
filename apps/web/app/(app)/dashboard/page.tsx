@@ -1,15 +1,12 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
-  useAuthActions,
   useCampaigns,
   useDashboardSummary,
   useDueReminders,
   usePosts,
-  useSessionStore,
 } from '@echo/shared';
 import { formatCompactNumber, formatPercent } from '@echo/shared';
 import { Card } from '@/components/ui/Card';
@@ -20,36 +17,13 @@ import { ReminderCard } from '@/components/cards/ReminderCard';
 import { ProgressCard } from '@/components/cards/ProgressCard';
 import { MetricDeltaCard } from '@/components/cards/MetricDeltaCard';
 
-function getInitials(value: string) {
-  return value
-    .split(/[\s@.]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('');
-}
-
 export default function DashboardPage() {
-  const [accountOpen, setAccountOpen] = useState(false);
-  const profile = useSessionStore((s) => s.profile);
+  const router = useRouter();
   const dashboard = useDashboardSummary();
   const reminders = useDueReminders();
   const campaigns = useCampaigns();
-  const posts = usePosts();
-  const { signOut } = useAuthActions();
-  const router = useRouter();
 
   const summary = dashboard.data;
-  const displayName = profile?.displayName ?? profile?.email ?? 'Creator';
-
-  const logout = async () => {
-    try {
-      await signOut.mutateAsync();
-      router.push('/sign-in');
-    } catch {
-      toast.error('Sign out failed');
-    }
-  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -59,28 +33,6 @@ export default function DashboardPage() {
         <h1 className="text-3xl font-extrabold text-ink mt-1">Content command center</h1>
         <p className="text-muted text-sm mt-1">A polished view of planning, posting, and performance.</p>
       </div>
-
-      {/* Account card */}
-      <div
-        className="flex items-center justify-between bg-surface rounded-lg border border-border p-4 cursor-pointer"
-        onClick={() => setAccountOpen((v) => !v)}
-      >
-        <div>
-          <p className="text-xs text-muted uppercase tracking-wider">Account</p>
-          <p className="font-bold text-ink">{displayName}</p>
-        </div>
-        <div className="w-11 h-11 rounded-full bg-surface-alt border border-border flex items-center justify-center font-extrabold text-primary-dark text-sm select-none">
-          {getInitials(displayName)}
-        </div>
-      </div>
-      {accountOpen && (
-        <Card eyebrow="Signed in" title="Account" accent="#49B99E">
-          <p className="text-sm text-muted">{profile?.email}</p>
-          <Button variant="secondary" onClick={logout} disabled={signOut.isPending}>
-            {signOut.isPending ? 'Signing out…' : 'Sign out'}
-          </Button>
-        </Card>
-      )}
 
       {summary ? (
         <>

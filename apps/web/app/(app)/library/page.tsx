@@ -22,6 +22,8 @@ export default function LibraryPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
+  const [tiktokUrl, setTiktokUrl] = useState('');
+  const [thumbnailUrl, setThumbnailUrl] = useState('');
   const [status, setStatus] = useState<PostStatus>('draft');
   const [scheduledAt, setScheduledAt] = useState('');
 
@@ -34,10 +36,12 @@ export default function LibraryPage() {
       await postActions.createPost.mutateAsync({
         title: title.trim(),
         caption: caption.trim() || undefined,
+        tiktokUrl: tiktokUrl.trim() || undefined,
+        thumbnailUrl: thumbnailUrl.trim() || undefined,
         status,
         scheduledAt: scheduledAt || undefined,
       } as PostInput);
-      setTitle(''); setCaption(''); setStatus('draft'); setScheduledAt('');
+      setTitle(''); setCaption(''); setTiktokUrl(''); setThumbnailUrl(''); setStatus('draft'); setScheduledAt('');
       setShowCreate(false);
       toast.success('Post created');
     } catch {
@@ -71,6 +75,8 @@ export default function LibraryPage() {
           <form onSubmit={handleCreate} className="flex flex-col gap-3">
             <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Post title" required />
             <Textarea label="Caption / notes" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Notes, hashtags…" rows={3} />
+            <Input label="TikTok URL" type="url" value={tiktokUrl} onChange={(e) => setTiktokUrl(e.target.value)} placeholder="https://www.tiktok.com/@user/video/…" />
+            <Input label="Thumbnail URL" type="url" value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} placeholder="https://…" />
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-semibold text-ink">Status</label>
               <SegmentedControl options={STATUS_OPTIONS} value={status} onChange={setStatus} />
